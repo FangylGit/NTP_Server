@@ -117,7 +117,12 @@ def test_install_real_exe_writes_pkg_and_reports_version(tmp_env):
     res = clients.install_upgrade_package(data, filename="NTPClient.exe")
     assert res["ok"] is True, res
     info = res["info"]
-    assert info["version"].startswith("10.0.19041")
+    # 版本号随宿主 Windows 的 build 变化（开发机 Win10 为 10.0.19041，GitHub
+    # Runner 的 Server 2025 为 10.0.26100），不能硬编码具体 build；改为与从这个
+    # 真实 exe 动态读出的三段式版本一致（install 内部用的是同一个读取函数）。
+    real_ver = clients._win_file_version(_REAL_EXE)
+    assert real_ver, "基准 exe 缺少版本资源：%s" % _REAL_EXE
+    assert info["version"] == "%d.%d.%d" % real_ver[:3]
     assert info["size"] == len(data)
     assert os.path.isfile(os.path.join(str(tmp_env), "升级包", "NTPClient.exe"))
     assert res["previous_version"] is None  # 首次安装，没有旧包

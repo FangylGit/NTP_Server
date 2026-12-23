@@ -37,14 +37,20 @@ import io       # 导入 io 模块，供内存缓冲区承载 gzip 输出
 
 
 def _gz_b64(s):
-    """把字符串做确定性 gzip 压缩（mtime=0、OS 字段固定，保证跨平台/跨版本逐字节一致）后 base64 编码。
+    """把字符串做确定性 gzip 压缩（mtime=0、OS 字段固定）后 base64 编码。
 
     确定性很关键：本工具以「生成顺序固定、diff 稳定」为设计约束，若用默认 mtime
     会把当前时间打进 gzip 头，导致每次生成结果都不同、git diff 变成一坨噪声。
-    另一个跨平台差异是 gzip 头第 10 字节的操作系统标识：旧版 CPython 在 Windows
-    写 11、Linux 写 3，Python 3.14 起统一写 255(unknown)。不固定该字节时，同一
-    份源码在不同解释器上重新生成的 base64 不同，CI 的 --check 会跨平台误报"不同步"。
-    因此压缩后统一把该字节改写为 255，使任意平台/版本的生成结果逐字节一致。
+    这里固定两处 gzip 头：mtime=0 去掉时间戳；压缩后把第 10 字节(index=9)操作
+    系统标识统一改写为 255(unknown)，屏蔽旧版 CPython 在 Windows 写 11、Linux
+    写 3 的平台差异。
+
+    注意：这只能保证 gzip **头部**稳定；deflate 压缩**数据流**在不同 zlib 实现
+    （经典 zlib 与 zlib-ng）或不同版本之间并不保证逐字节相同——同一份前端在
+    本机 Python 3.14(zlib-ng) 与 GitHub Linux 的 Python 3.12(经典 zlib) 下压出
+    的字节就不同。因此 --check 比对的是**解压后的前端内容**（见 check_synced），
+    而不是重新压缩出的 base64 文本；运行时 gzip.decompress 对各家压缩流都通用，
+    已提交的 _frontend_gen.py 无需因生成机 zlib 实现不同而重新生成。
     """
     buf = io.BytesIO()  # 内存缓冲区，避免落盘
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:  # mtime=0 去时间戳，保证可复现
@@ -116,9 +122,15 @@ def _gunzip(b64):
 '''
 
 
-def build():
-    """读入全部页面源文件，拼装出模块完整内容。"""
-    parts = [HEADER]  # 文件头
+def collect_contents():
+    """收集每个常量"应嵌入的最终文本"，返回 [(常量名, 文本内容), ...]（顺序固定）。
+
+    页面：read_page 展开 @include 分部 → 校验占位符/三引号 → 注入设计令牌；
+    下载资源：原样读取，.bat 统一规范化为 CRLF（cmd 对括号块/标签的要求）。
+    build() 把这些内容压缩编码后写盘；check_synced() 把已生成模块解压后与此处
+    的结果逐字比较。生成与校验共用同一收集口径，避免两套逻辑漂移。
+    """
+    items = []  # [(常量名, 最终文本)]
     tokens_block = load_tokens_css()  # 令牌块，四页共用同一份（单一来源）
     for name, fname in PAGES:  # 遍历循环处理集合元素
         # read_page 会先把 dashboard.html 里的 @include 分部（如系统配置五个二级分组、
@@ -137,7 +149,7 @@ def build():
             raise SystemExit("[错误] %s 以双引号结尾，r\"\"\" 包裹会产生歧义" % fname)
         if "\\" in content and '"""' in content:  # 双保险：raw 字符串不能以奇数个反斜杠结尾
             raise SystemExit("[错误] %s 内容同时含反斜杠与三引号，请改用 repr() 生成" % fname)
-        parts.append('\n%s = _gunzip(%r)\n' % (name, _gz_b64(content)))  # 构建期压缩嵌入，运行时 _gunzip 还原（内容不变）
+        items.append((name, content))  # 收集页面最终文本
 
     for name, fname in ASSETS:  # 下载资源：用 repr() 逐字节嵌入
         path = os.path.join(FRONTEND_DIR, fname)  # 源文件路径
@@ -147,26 +159,68 @@ def build():
         # 让源文件用 LF 还是 CRLF 保存都不影响最终下载得到的脚本。
         if fname.lower().endswith(".bat"):
             content = content.replace("\r\n", "\n").replace("\n", "\r\n")
-        parts.append("\n%s = _gunzip(%r)\n" % (name, _gz_b64(content)))  # 下载资源同样压缩嵌入，运行时还原逐字节一致
+        items.append((name, content))  # 收集下载资源最终文本
+    return items
+
+
+def build():
+    """读入全部页面源文件，拼装出模块完整内容（压缩编码，供写盘）。"""
+    parts = [HEADER]  # 文件头
+    for name, content in collect_contents():  # 顺序固定，保证多次生成的 diff 稳定
+        # 用 _gunzip(%r) 嵌入：构建期 gzip+base64 压缩，运行时解压，内容逐字节不变。
+        parts.append('\n%s = _gunzip(%r)\n' % (name, _gz_b64(content)))
     return "".join(parts)  # 返回结果给调用方
+
+
+def check_synced():
+    """校验已生成模块里各常量**解压后的内容**与源文件一致，返回进程退出码（0/1）。
+
+    为什么不直接比较 build() 重新生成的整文件文本：build() 里的 base64 来自 gzip
+    压缩，而 deflate 字节流随 zlib 实现/版本（经典 zlib vs zlib-ng）变化，同一份源
+    在不同机器上会压出不同字节，造成"内容明明一致、跨平台 CI 却报不同步"的误报。
+    这里改为 import 已生成模块（模块导入时各常量已由 _gunzip 解压为字符串），把得到
+    的文本与 collect_contents() 的期望结果逐一比较 —— 只校验门禁真正关心的前端内容，
+    且对任意 zlib 实现/Python 版本稳定。
+    """
+    if not os.path.exists(GEN_PATH):  # 生成文件缺失
+        print("[不同步] 未找到生成模块 _frontend_gen.py。")
+        print("         修复：python 01_系统源码/tools/embed_frontend.py")
+        return 1
+    if CODE_DIR not in sys.path:  # 确保能 import 到源码目录下的 _frontend_gen
+        sys.path.insert(0, CODE_DIR)
+    try:
+        import _frontend_gen as gen  # 导入即执行 _gunzip，直接拿到解压后的前端文本
+    except Exception as exc:  # 生成文件存在但损坏/无法导入
+        print("[错误] 无法导入 _frontend_gen.py：%s" % exc)
+        print("         修复：python 01_系统源码/tools/embed_frontend.py")
+        return 1
+
+    mismatched = []  # 内容不一致（或缺失）的常量名
+    for name, expected in collect_contents():  # 与生成/写盘共用同一收集口径
+        actual = getattr(gen, name, None)  # 已生成模块中的实际（解压后）内容
+        if not isinstance(actual, str) or actual != expected:
+            mismatched.append(name)
+    if mismatched:  # 任一常量缺失或内容不同
+        print("[不同步] _frontend_gen.py 中以下常量与 frontend/ 源不一致：%s"
+              % "、".join(mismatched))
+        print("         修复：python 01_系统源码/tools/embed_frontend.py")
+        return 1
+    print("[OK] _frontend_gen.py 与 frontend/*.html 内容一致（%d 个常量）。"
+          % (len(PAGES) + len(ASSETS)))
+    return 0
 
 
 def main():
     """生成或校验。--check 只校验不写入，供测试与构建关卡使用。"""
     check_only = "--check" in sys.argv  # 是否仅校验
+    if check_only:  # 校验模式：比较解压后的前端内容（跨 zlib 实现稳定），不写盘
+        return check_synced()
+
     new = build()  # 由源文件构建出的内容
     old = None  # 现有生成文件内容
     if os.path.exists(GEN_PATH):  # 条件判断：条件成立时执行
         with open(GEN_PATH, encoding="utf-8", newline="") as f:
             old = f.read()  # 读取现有内容
-
-    if check_only:  # 条件判断：条件成立时执行
-        if old != new:  # 条件判断：条件成立时执行
-            print("[不同步] _frontend_gen.py 与 frontend/*.html 不一致。")
-            print("         修复：python 01_系统源码/tools/embed_frontend.py")
-            return 1  # 校验失败
-        print("[OK] _frontend_gen.py 与 frontend/*.html 一致（%d 字节）。" % len(new))
-        return 0  # 校验通过
 
     if old == new:  # 条件判断：条件成立时执行
         print("[跳过] 内容无变化，_frontend_gen.py 已是最新（%d 字节）。" % len(new))
