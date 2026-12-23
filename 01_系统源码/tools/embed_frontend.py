@@ -37,15 +37,21 @@ import io       # 导入 io 模块，供内存缓冲区承载 gzip 输出
 
 
 def _gz_b64(s):
-    """把字符串做确定性 gzip 压缩（mtime=0，保证多次生成结果逐字节一致）后 base64 编码。
+    """把字符串做确定性 gzip 压缩（mtime=0、OS 字段固定，保证跨平台/跨版本逐字节一致）后 base64 编码。
 
     确定性很关键：本工具以「生成顺序固定、diff 稳定」为设计约束，若用默认 mtime
     会把当前时间打进 gzip 头，导致每次生成结果都不同、git diff 变成一坨噪声。
+    另一个跨平台差异是 gzip 头第 10 字节的操作系统标识：旧版 CPython 在 Windows
+    写 11、Linux 写 3，Python 3.14 起统一写 255(unknown)。不固定该字节时，同一
+    份源码在不同解释器上重新生成的 base64 不同，CI 的 --check 会跨平台误报"不同步"。
+    因此压缩后统一把该字节改写为 255，使任意平台/版本的生成结果逐字节一致。
     """
     buf = io.BytesIO()  # 内存缓冲区，避免落盘
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:  # mtime=0 去时间戳，保证可复现
         gz.write(s.encode("utf-8"))  # 字符串以 UTF-8 写入压缩流
-    return base64.b64encode(buf.getvalue()).decode("ascii")  # base64 成纯 ASCII，可直接塞进 Python 字面量
+    raw = bytearray(buf.getvalue())  # 取出 gzip 字节流，准备改写头部 OS 字段
+    raw[9] = 0xFF  # 第 10 字节（index=9）OS 标识固定为 255=unknown，屏蔽平台/解释器版本差异
+    return base64.b64encode(bytes(raw)).decode("ascii")  # base64 成纯 ASCII，可直接塞进 Python 字面量
 
 HERE = os.path.dirname(os.path.abspath(__file__))          # 01_系统源码/tools
 CODE_DIR = os.path.dirname(HERE)                           # 代码

@@ -6,6 +6,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 所有作业统一强制 UTF-8 输出：GitHub Windows runner 默认代码页为 cp1252，
+# 构建/检查脚本打印中文（如 embed_frontend.py 的成功提示）会触发 UnicodeEncodeError。
+# Linux runner 本就默认 UTF-8，该变量对其无副作用。
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   test:
     runs-on: windows-latest
