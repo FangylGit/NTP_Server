@@ -56,6 +56,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install cryptography
 
+      # check_js.py 以 `node --check` 校验前端 <script> 语法。显式固定 Node 22
+      # （与开发机托管 node 主版本一致），避免 runner 镜像预装版本变动。
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Syntax compile (all sources)
         run: python -m compileall -q 01_系统源码 04_授权工具 03_linux系统程序/_pkg_src
 
@@ -72,6 +79,9 @@ jobs:
       - name: Frontend JS syntax check
         run: |
           cd 01_系统源码
+          # node_locator 目前只认 WIN_NTP_NODE 绝对路径与 Windows 托管目录（不查
+          # PATH），这里把 setup-node 安装的 node 绝对路径经该环境变量显式传入。
+          export WIN_NTP_NODE="$(command -v node)"
           python e2e/check_js.py
 
       - name: Linux platform import smoke
