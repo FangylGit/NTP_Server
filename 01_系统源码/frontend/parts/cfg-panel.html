@@ -1,0 +1,106 @@
+      <div class="cfg-group" id="cfgGrp-panel">  <!-- 分组：面板与 Modbus -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">面板安全与监控接口</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgTlsEnabled">面板 HTTPS（需重启）</label>  <!-- HTML 容器元素 -->
+            <select id="cfgTlsEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="false">关闭（HTTP 明文）</option>
+              <option value="true">启用（自签证书）</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">启用后浏览器首次需确认信任</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgTlsCert">自定义证书路径（空=自动生成）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgTlsCert" placeholder="cert.pem / panel.crt（留空自动生成自签证书）" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgMetricsEnabled">/metrics 指标接口</label>  <!-- HTML 容器元素 -->
+            <select id="cfgMetricsEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="true">开放（Prometheus 可采集）</option>
+              <option value="false">关闭</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">面板认证</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAdminUser">管理员账号</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgAdminUser" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAdminPassword">管理员密码（留空表示不修改）</label>  <!-- HTML 容器元素 -->
+            <input type="password" id="cfgAdminPassword" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSessionTimeout">会话超时（秒）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgSessionTimeout" min="60" max="86400" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 24px;margin-top:12px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgTrustedIps">信任 IP 白名单（逗号分隔，支持 CIDR，空=允许所有）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgTrustedIps" placeholder="例：192.168.1.0/24,127.0.0.1" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgLoginMaxFail">登录失败上限（0=不限）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgLoginMaxFail" min="0" max="100" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgLoginLockout">登录锁定秒数（0=不限）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgLoginLockout" min="0" max="3600" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">Modbus TCP 转发</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusEnabled">启用</label>  <!-- HTML 容器元素 -->
+            <select id="cfgModbusEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">
+              <option value="true">启用</option>
+              <option value="false">停用</option>
+            </select>
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusPort">端口</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusPort" min="1" max="65535" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusUnitId">从站地址</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusUnitId" min="1" max="247" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusBaseAddr">寄存器基址</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusBaseAddr" min="0" max="65535" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px 24px;margin-top:14px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusMaxConns">最大并发连接总数（0=不限）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusMaxConns" min="0" max="1000" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusMaxConnPerIp">单 IP 最大并发连接（0=不限）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusMaxConnPerIp" min="0" max="100" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusRateLimit">单 IP 每秒最大请求数（0=不限）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusRateLimit" min="0" max="10000" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgModbusRateWindow">速率窗口（秒）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgModbusRateWindow" min="0.1" max="60" step="0.1" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+      </div>
+      </div><!-- /cfgGrp-panel -->
+      <!-- 扩展能力配置已拆为独立子页签：parts/cfg-ext.html（data-cfg="ext"） -->
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px">  <!-- HTML 容器元素 -->
+        <button onclick="saveConfig()" id="saveCfgBtn" style="padding:8px 24px;border:none;border-radius:6px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;font-weight:600;cursor:pointer">保存配置</button>  <!-- HTML 按钮 -->
+        <button onclick="reloadConfig()" id="reloadCfgBtn" style="padding:8px 24px;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-card);color:var(--color-text-primary);font-size:14px;cursor:pointer">重新加载 config.ini</button>  <!-- HTML 按钮 -->
+        <span id="cfgMsg" style="font-size:13px"></span>  <!-- HTML 行内元素 -->
+        <span class="muted" style="font-size:12px;margin-left:auto">端口 / 启用开关 改动需重启服务生效，其余热更新</span>  <!-- HTML 行内元素 -->
+      </div>

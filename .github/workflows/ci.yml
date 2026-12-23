@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 交付 exe 固定 32 位，CI 用 x86 解释器以匹配架构
+      - name: Set up Python 3.14 (x86)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          architecture: x86
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Frontend sync check
+        run: |
+          cd 01_系统源码
+          python tools\embed_frontend.py --check
+
+      - name: Run tests
+        run: |
+          cd 01_系统源码
+          python -m pytest tests -q -p no:cacheprovider
+
+  linux-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lint dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cryptography
+
+      - name: Syntax compile (all sources)
+        run: python -m compileall -q 01_系统源码 04_授权工具 03_linux系统程序/_pkg_src
+
+      - name: Frontend sync check
+        run: |
+          cd 01_系统源码
+          python tools/embed_frontend.py --check
+
+      - name: Static undefined-name check
+        run: |
+          cd 01_系统源码
+          python tools/check_undefined.py --all
+
+      - name: Frontend JS syntax check
+        run: |
+          cd 01_系统源码
+          python e2e/check_js.py
+
+      - name: Linux platform import smoke
+        run: |
+          python -c "import sys; sys.path.insert(0, '01_系统源码'); import license_crypto, defaults, util_time, ini_util; print('Linux import smoke OK')"

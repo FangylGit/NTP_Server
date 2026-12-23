@@ -1,0 +1,6 @@
+@echo off
+echo 正在强制结束所有 ntp_server.exe 进程...
+taskkill /F /IM ntp_server.exe 2>nul
+echo 完成。
+echo 15 秒后自动关闭（按任意键立即退出） ...
+timeout /t 15 >nul

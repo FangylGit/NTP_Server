@@ -1,0 +1,70 @@
+      <div class="cfg-group" id="cfgGrp-ntpsec">  <!-- 分组：NTP 认证与代理 -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">NTP 对称密钥认证（RFC 5905 MD5）</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgNtpAuthEnabled">认证开关</label>  <!-- HTML 容器元素 -->
+            <select id="cfgNtpAuthEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="false">关闭（默认，兼容所有客户端）</option>
+              <option value="true">启用</option>
+            </select>
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgNtpAuthMode">认证模式</label>  <!-- HTML 容器元素 -->
+            <select id="cfgNtpAuthMode" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="optional">兼容模式（未认证客户端照常服务）</option>
+              <option value="required">强制模式（仅服务认证客户端）</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">w32time 不支持认证，强制模式下会断</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgNtpAuthKeys">密钥列表（KeyID:密钥，逗号分隔；留空不修改）</label>  <!-- HTML 容器元素 -->
+            <input type="password" id="cfgNtpAuthKeys" placeholder="1:MySecret123, 2:BackupKey456" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">NTP 转发代理（形态一：报文原样转发，开关/端口/目标改动需重启）</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelayEnabled">转发代理开关（默认关闭）</label>  <!-- HTML 容器元素 -->
+            <select id="cfgRelayEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="false">关闭</option>
+              <option value="true">启用</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">下位机 → 本机 → 目标 NTP 服务器</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelayPort">监听端口</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgRelayPort" min="1" max="65535" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">下位机指向 本机IP:该端口</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelayTarget">目标 NTP 服务器（host[:端口]，必填）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgRelayTarget" placeholder="192.168.1.1:123 或 ntp.aliyun.com" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">NTP 应用层代理（形态二：代查代答，开关/端口/目标改动需重启）</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelay2Enabled">应用层代理开关（默认关闭）</label>  <!-- HTML 容器元素 -->
+            <select id="cfgRelay2Enabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="false">关闭</option>
+              <option value="true">启用</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">本机代下游查询目标，下游同步目标时钟</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelay2Port">监听端口</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgRelay2Port" min="1" max="65535" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">下位机指向 本机IP:该端口</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgRelay2Target">目标 NTP 服务器（host[:端口]，必填）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgRelay2Target" placeholder="192.168.1.1:123 或 ntp.aliyun.com" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+        </div>
+      </div>
+      </div><!-- /cfgGrp-ntpsec -->

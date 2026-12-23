@@ -1,0 +1,72 @@
+      <div class="cfg-group" id="cfgGrp-alarm">  <!-- 分组：监控告警 -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">监控告警</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmSyncFail">连续同步失败阈值（0=禁用）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgAlarmSyncFail" min="0" max="100" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmOffsetMs">偏差阈值（毫秒，0=禁用）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgAlarmOffsetMs" min="0" max="60000" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div style="grid-column:span 2">  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmWebhook">告警 Webhook URL（空=不调用）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgAlarmWebhook" placeholder="例如 https://..." style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div style="grid-column:span 2">  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmFile">告警文件路径（空=不写文件）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgAlarmFile" placeholder="logs/alarm.log" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmStepAfter">连续超阈值自动步进（轮，0=禁用）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgAlarmStepAfter" min="0" max="100" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">微调无法收敛时兜底步进校正</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmChannel">告警通道</label>  <!-- HTML 容器元素 -->
+            <select id="cfgAlarmChannel" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="auto">自动识别（按 URL 判断企微/钉钉/通用）</option>
+              <option value="wecom">企业微信机器人</option>
+              <option value="dingtalk">钉钉机器人</option>
+              <option value="webhook">通用 Webhook</option>
+              <option value="smtp">SMTP 邮件</option>
+            </select>
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgAlarmDedup">同类告警去抖（分钟，0=不去抖）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgAlarmDedup" min="0" max="1440" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">窗口期内同类告警只发一次</div>  <!-- HTML 容器元素 -->
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px 24px;margin-top:14px">  <!-- SMTP 邮件告警配置 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpHost">SMTP 服务器</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgSmtpHost" placeholder="smtp.exmail.qq.com" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpPort">SMTP 端口（465=SSL）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgSmtpPort" min="1" max="65535" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpUser">SMTP 用户名（发件邮箱）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgSmtpUser" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpPassword">SMTP 密码/授权码（留空不修改）</label>  <!-- HTML 容器元素 -->
+            <input type="password" id="cfgSmtpPassword" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div style="grid-column:span 2">  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpTo">告警收件人（逗号分隔）</label>  <!-- HTML 容器元素 -->
+            <input type="text" id="cfgSmtpTo" placeholder="admin@example.com, ops@example.com" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSmtpTls">SMTP SSL/TLS</label>  <!-- HTML 容器元素 -->
+            <select id="cfgSmtpTls" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="true">启用（465 端口）</option>
+              <option value="false">禁用（587/25 端口）</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      </div><!-- /cfgGrp-alarm -->

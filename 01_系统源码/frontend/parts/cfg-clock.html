@@ -1,0 +1,59 @@
+      <div class="cfg-group" id="cfgGrp-clock">  <!-- 分组：时钟校正 -->
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--color-border)">  <!-- HTML 容器元素 -->
+        <div class="k muted" style="margin-bottom:8px;font-weight:600">时钟校正（slew 微调 / holdover 保持）</div>  <!-- HTML 容器元素 -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px 24px">  <!-- HTML 容器元素 -->
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSlewEnabled">slew 微调</label>  <!-- HTML 容器元素 -->
+            <select id="cfgSlewEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="true">启用（平滑校正，推荐）</option>
+              <option value="false">禁用（仅大步进）</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">小偏差无跳变磨平</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgSlewMaxPpm">微调最大速率（ppm）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgSlewMaxPpm" min="10" max="500" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">越大收敛越快，默认 200</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgHoldoverEnabled">holdover 保持模式</label>  <!-- HTML 容器元素 -->
+            <select id="cfgHoldoverEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="true">启用（上游断线保持）</option>
+              <option value="false">禁用</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">上游全断按漂移率外推</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgHoldoverMaxHours">holdover 最长保持（小时）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgHoldoverMaxHours" min="1" max="72" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">超时告警精度失效</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgTamperEnabled">时钟防篡改监控</label>  <!-- HTML 容器元素 -->
+            <select id="cfgTamperEnabled" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="true">启用（检测外部改时间）</option>
+              <option value="false">禁用</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">人工改钟/快照恢复告警</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgTamperThreshold">篡改判定阈值（秒）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgTamperThreshold" min="0.5" max="60" step="0.5" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">默认 2 秒</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgDisplayTz">显示时区（UTC±小时）</label>  <!-- HTML 容器元素 -->
+            <input type="number" id="cfgDisplayTz" min="-12" max="14" step="0.5" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px">  <!-- HTML 输入控件 -->
+            <div class="muted" style="font-size:12px;margin-top:5px">默认 +8（中国北京），作用于 Modbus 寄存器时间</div>  <!-- HTML 容器元素 -->
+          </div>
+          <div>  <!-- HTML 容器元素 -->
+            <label class="k muted" style="display:block;margin-bottom:4px" for="cfgDisplayDst">夏令时</label>  <!-- HTML 容器元素 -->
+            <select id="cfgDisplayDst" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:6px;font-size:13px;background:var(--color-surface-card);color:var(--color-text-primary)">  <!-- HTML 下拉选择 -->
+              <option value="false">关闭（中国无夏令时）</option>
+              <option value="true">启用（+1 小时）</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:5px">仅海外项目需要</div>  <!-- HTML 容器元素 -->
+          </div>
+        </div>
+      </div>
+      </div><!-- /cfgGrp-clock -->

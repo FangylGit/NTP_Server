@@ -1,0 +1,71 @@
+// NTP_Server 风险关系图（2026-11-16 架构健康检查）
+// 产出：risk-quality-reviewer + graphviz。现状快照，证据见 architecture-review.md §3。
+// 渲染：dot -Tsvg risk-map.dot -o risk-map.svg
+digraph risk_map {
+  rankdir=TB;
+  node [fontname="Microsoft YaHei", fontsize=11];
+  edge [fontname="Microsoft YaHei", fontsize=9];
+  labelloc="t";
+  label="NTP_Server 风险图（v1.6.6 + 未提交修复批次）\n红=高 橙=中 灰=低/约束 蓝=模块 绿=质量属性";
+
+  // ---- 风险（按严重度着色）----
+  F1 [label="F1 高\n5项安全修复未提交未发版\n现场1.6.6仍带缺陷", shape=box, style=filled, fillcolor="#f4cccc", color="#cc0000"];
+  F2 [label="F2 中\n初始口令清单入git库\n历史含首部署口令", shape=box, style=filled, fillcolor="#fce5cd", color="#e69138"];
+  F3 [label="F3 中\n2个测试环境敏感\n(服务占端口/GBK解码)", shape=box, style=filled, fillcolor="#fce5cd", color="#e69138"];
+  F4 [label="F4 中\n发版门禁不含pytest/e2e\n无CI，靠人工纪律", shape=box, style=filled, fillcolor="#fce5cd", color="#e69138"];
+  F5 [label="F5 低\n大文件残留\nweb.py/dashboard.html", shape=box, style=filled, fillcolor="#efefef", color="#999999"];
+  F6 [label="F6 低\nholdover漂移样本纯内存\n重启后丢失(影响推断:中置信)", shape=box, style=filled, fillcolor="#efefef", color="#999999"];
+  F7 [label="F7 接受约束\n冗余≠HA集群\n无VIP/fencing/quorum", shape=box, style=filled, fillcolor="#d9ead3", color="#6aa84f"];
+
+  // ---- 受影响模块 ----
+  web [label="web.py\n(CSRF/POST上限)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  ntp_udp [label="ntp_udp.py\n(MAC时序侧信道)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  webauth [label="webauth.py\n(初始口令清单)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  install_service [label="install_service.py\n(shell=True探测)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  alarm [label="alarm.py\n(常量命名撞车)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  frontend_gen [label="_frontend_gen.py\n(gzip嵌入重构)", shape=component, style=filled, fillcolor="#cfe2f3"];
+  repo [label="git仓库\nadmin_initial_password.txt×2", shape=cylinder, style=filled, fillcolor="#cfe2f3"];
+  tests [label="tests/\ntest_startup_validation\ntest_client_heartbeat_mac", shape=component, style=filled, fillcolor="#cfe2f3"];
+  build_release [label="build_release.py\nverify_delivery 9类门禁", shape=component, style=filled, fillcolor="#cfe2f3"];
+  holdover [label="holdover.py:186\n_drift_samples=[]", shape=component, style=filled, fillcolor="#cfe2f3"];
+  redundancy [label="redundancy.py\n双机互检+热备", shape=component, style=filled, fillcolor="#cfe2f3"];
+  dashboard [label="dashboard.html 3536行\nweb.py do_POST ~1000行", shape=component, style=filled, fillcolor="#cfe2f3"];
+  live_service [label="本机运行中的\nntp_server.exe服务×2", shape=box3d, style=filled, fillcolor="#fff2cc"];
+
+  // ---- 质量属性 ----
+  sec [label="安全性", shape=ellipse, style=filled, fillcolor="#d9ead3"];
+  rel [label="可靠性/可用性", shape=ellipse, style=filled, fillcolor="#d9ead3"];
+  maint [label="可维护性", shape=ellipse, style=filled, fillcolor="#d9ead3"];
+  testability [label="可测试性/门禁可信", shape=ellipse, style=filled, fillcolor="#d9ead3"];
+  deliver [label="可交付性", shape=ellipse, style=filled, fillcolor="#d9ead3"];
+
+  // ---- 风险 → 模块（影响面）----
+  F1 -> web [label="修复未发版"];
+  F1 -> ntp_udp [label="修复未发版"];
+  F1 -> webauth [label="修复未发版"];
+  F1 -> install_service [label="修复未发版"];
+  F1 -> alarm [label="修复未发版"];
+  F1 -> frontend_gen [label="重构未提交"];
+  F2 -> repo [label="入库"];
+  F2 -> webauth [label="运行时已ACL+改密即删"];
+  F3 -> tests [label="失败根因"];
+  F3 -> live_service [label="端口占用来源", style=dashed];
+  F4 -> build_release [label="门禁缺口"];
+  F5 -> dashboard [label="规模"];
+  F6 -> holdover [label="无持久化"];
+  F7 -> redundancy [label="设计边界"];
+
+  // ---- 模块/风险 → 质量属性 ----
+  web -> sec;
+  ntp_udp -> sec;
+  webauth -> sec;
+  install_service -> sec;
+  repo -> sec;
+  holdover -> rel;
+  redundancy -> rel;
+  dashboard -> maint;
+  tests -> testability;
+  build_release -> testability;
+  build_release -> deliver;
+  F1 -> deliver [label="1.6.6≠工作区", color="#cc0000"];
+}

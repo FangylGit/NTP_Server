@@ -1,0 +1,7 @@
+{
+    "_说明": "签名配置模板。请复制为 01_系统源码/sign_config.json 后填入真实口令。",
+    "_说明2": "真实的 sign_config.json 与 dev_codesign.pfx 已被 .gitignore 排除，不会进入版本库 —— 私钥和口令绝不入库。pfx_path 支持相对路径（相对 01_系统源码/ 解析）或绝对路径。",
+    "pfx_path": "dev_codesign.pfx",
+    "password": "<在此填入 PFX 口令>",
+    "timestamp_url": "http://timestamp.digicert.com"
+}

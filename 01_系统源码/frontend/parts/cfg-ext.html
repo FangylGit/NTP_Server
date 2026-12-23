@@ -1,0 +1,11 @@
+      <div class="cfg-group" id="cfgGrp-ext">  <!-- 分组：扩展能力配置 -->
+      <!-- v1.2.15 新增能力组（SNMP / Stratum-1 参考源 / PTP / Syslog / 报表推送 / IPv6 多播）
+           这一块**由后端 schema 动态渲染**（清单见 adminops._EXTENDED_CONFIG_GROUPS）。
+           为什么不手写：面板配置项要在「HTML 输入框 + loadConfig 回填 + saveConfig 收集」
+           三处各改一遍，新增 51 项就是 150+ 个漏改点，且漏改表现为"界面上能改、保存后不生效"
+           这种极难发现的静默失效。动态渲染后，新增配置项只需在后端登记一次。
+           覆盖性由 tests/test_config_ui_coverage.py 机械保证（动态清单 ∪ 手写表单 = schema 全集）。 -->
+      <div class="k" style="font-weight:600;font-size:14px;margin-bottom:2px">扩展能力配置</div>  <!-- HTML 容器元素 -->
+      <div class="muted" style="font-size:12px;margin-bottom:12px">SNMP 纳管 · Stratum-1 参考源 · PTP · Syslog 转发 · 报表定时推送 · IPv6 与多播授时</div>  <!-- HTML 行内元素 -->
+      <div id="cfgExtBody" class="muted" style="font-size:13px">加载中…</div>  <!-- HTML 容器元素 -->
+      </div><!-- /cfgGrp-ext -->

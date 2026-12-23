@@ -1,0 +1,21 @@
+NTP_Server 交付软件包 — 许可证声明（待法务确认）
+
+版权所有 (C) 2024-2026 权利人保留所有权利。
+
+本软件包（含源代码、构建脚本、文档与构建产物说明）按"原样"提供，仅供
+授权接收方在授权范围内使用。未经权利人书面许可，任何人不得复制、修改、
+分发、反编译或对本软件及其任何部分进行反向工程。
+
+⚠️ 本文件为占位声明：正式交付前须由权利人或法务部门确认最终许可条款
+（开源协议 / 商业授权 / 内部专有），并替换本文件。交付验收清单将其列为必检项。
+
+第三方组件许可：本软件在构建/运行时依赖下列第三方组件，其各自许可证随对应
+组件分发，使用方须一并遵守：
+  - Python 3.14           — PSF License (Python Software Foundation)
+  - PyInstaller 6.x       — GPL-with-bootstrap-exception（仅用于打包；运行时无传染义务）
+  - pywin32 312           — PSF-style license
+  - cryptography 48.x     — Apache-2.0 / BSD
+  - pyserial (可选)        — BSD-3-Clause（仅 GNSS 串口参考源用到）
+  - pytest (仅测试期)      — MIT
+  - Pillow / lxml / PyMuPDF / pypdf / python-docx（可选，授权文档生成）— 各自 BSD/Apache/MIT
+详见各组件官方许可文本。

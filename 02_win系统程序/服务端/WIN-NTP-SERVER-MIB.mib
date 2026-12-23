@@ -1,0 +1,211 @@
+WIN-NTP-SERVER-MIB DEFINITIONS ::= BEGIN
+
+-- ======================================================================
+--  NTP_Server 局域网 NTP 授时服务器 —— 网管（NMS）集成 MIB
+-- ======================================================================
+--  导入方式（以 iReasoning / Paessler PRTG / Zabbix / 华为 eSight 为例）：
+--    把本文件放入网管软件的 MIB 目录后重新编译 MIB 库即可。
+--    Zabbix 需在 snmptrap 模板里替换企业 OID：
+--      1.3.6.1.4.1.99999.2.0.1
+--
+--  重要：企业号 99999 是**占位号**。厂商取得 IANA 正式 PEN 后，
+--  必须同步修改（两处必须一致，否则本文件与设备对不上）：
+--    ① 服务端 01_系统源码/snmp.py 的 _ENTERPRISE_OID
+--    ② 本文件 01_系统源码/tools/gen_snmp_mib.py 的 ENTERPRISE_OID
+--  改完重新执行：python 01_系统源码/tools/gen_snmp_mib.py
+--
+--  本文件由脚本自动生成，**请勿手工编辑** —— 手工改动会在
+--  tests/test_snmp_mib.py 与嵌入门禁中立刻报不一致。
+-- ======================================================================
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE, enterprises,
+    Integer32, Counter32, TimeTicks
+        FROM SNMPv2-SMI
+    DisplayString
+        FROM SNMPv2-TC
+    sysName
+        FROM SNMPv2-MIB;
+
+winNtpServer MODULE-IDENTITY
+    LAST-UPDATED "202609300000Z"
+    ORGANIZATION "NTP_Server"
+    CONTACT-INFO "现场运维请参阅交付包内《使用手册.md》第 8 章 SNMP 小节"
+    DESCRIPTION
+        "局域网 NTP 授时服务器的只读监控指标与告警 Trap 定义。"
+    ::= { enterprises 99999 }
+
+winNtpMetrics OBJECT IDENTIFIER ::= { winNtpServer 1 }
+winNtpTrapNodes OBJECT IDENTIFIER ::= { winNtpServer 2 }
+
+-- ----------------------------------------------------------------------
+-- 授时指标（只读标量）
+-- ----------------------------------------------------------------------
+winNtpClockOffset OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "本机时钟相对上游的偏移，单位毫秒。正值=本机慢，负值=本机快（带符号）"
+    ::= { winNtpMetrics 1 0 }
+
+winNtpRequestsTotal OBJECT-TYPE
+    SYNTAX      Counter32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "累计应答的 NTP 客户端请求数"
+    ::= { winNtpMetrics 2 0 }
+
+winNtpUpstreamServer OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "当前选中的上游 NTP 服务器（空=尚未同步成功）"
+    ::= { winNtpMetrics 3 0 }
+
+winNtpStratum OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "当前层级（1=直接接参考源，2=同步上级，以此类推）"
+    ::= { winNtpMetrics 4 0 }
+
+winNtpLastSyncOk OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "上次同步是否成功：1=成功，0=失败"
+    ::= { winNtpMetrics 5 0 }
+
+winNtpSyncFailCount OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "连续同步失败轮数（持续增长说明上游不可用）"
+    ::= { winNtpMetrics 6 0 }
+
+winNtpHoldoverActive OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "是否处于 holdover 保持模式：1=是（上游全断，靠本地晶振守时）"
+    ::= { winNtpMetrics 7 0 }
+
+winNtpLicenseDaysLeft OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "授权剩余天数。特殊值：-1=永久授权，-2=未知"
+    ::= { winNtpMetrics 8 0 }
+
+winNtpClientsOnline OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "在线授时设备数（近 client_offline_seconds 内有请求）"
+    ::= { winNtpMetrics 9 0 }
+
+winNtpActiveAlarms OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "当前未恢复的告警条数（网管据此直接开故障单）"
+    ::= { winNtpMetrics 10 0 }
+
+winNtpRootDelay OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "到参考源的单程延迟，单位毫秒"
+    ::= { winNtpMetrics 11 0 }
+
+winNtpRootDispersion OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "到参考源的离散度，单位毫秒"
+    ::= { winNtpMetrics 12 0 }
+
+winNtpModbusEnabled OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Modbus TCP 转发是否启用：1=启用"
+    ::= { winNtpMetrics 13 0 }
+
+winNtpReferenceId OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "参考源标识（如 GPS / PPS / LOCL）"
+    ::= { winNtpMetrics 14 0 }
+
+winNtpTimeQuality OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "时间质量等级：0=正常，1=降级（保持模式），2=不可同步（保持超时）"
+    ::= { winNtpMetrics 15 0 }
+
+winNtpHoldoverExpired OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "保持模式是否已超时：1=已超时，NTP 应答已标记不可同步"
+    ::= { winNtpMetrics 16 0 }
+
+-- ----------------------------------------------------------------------
+-- 告警 Trap 载荷
+-- ----------------------------------------------------------------------
+winNtpTrapLevel OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "告警级别：WARNING / ERROR / RECOVERY"
+    ::= { winNtpTrapNodes 1 0 }
+
+winNtpTrapTitle OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "告警标题（同一标题的 trigger/recovery 成对出现）"
+    ::= { winNtpTrapNodes 2 0 }
+
+winNtpTrapMessage OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..255))
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION
+        "告警详情"
+    ::= { winNtpTrapNodes 3 0 }
+
+-- ----------------------------------------------------------------------
+-- 告警 Trap 本体（snmpTrapOID.0 = 1.3.6.1.4.1.99999.2.0.1）
+--   trigger 与 recovery 走**同一个** Trap OID，靠 winNtpTrapLevel 区分；
+--   这样网管侧只需维护一条 Trap 规则即可实现故障自动闭环。
+-- ----------------------------------------------------------------------
+winNtpAlarmTrap NOTIFICATION-TYPE
+    OBJECTS     { winNtpTrapLevel, winNtpTrapTitle, winNtpTrapMessage, sysName }
+    STATUS      current
+    DESCRIPTION
+        "授时服务器告警触发或恢复通知。winNtpTrapLevel 为 RECOVERY 表示已恢复。"
+    ::= { winNtpTrapNodes 0 1 }
+
+END

@@ -1,0 +1,36 @@
+# ============================================================
+# 行尾策略
+#
+# 背景：本机 core.autocrlf 为 true，会导致每次 add 都刷一屏
+#       "LF will be replaced by CRLF" 警告，且将来检出时行尾
+#       可能整体变化、产生"整个文件都被改动"的假 diff。
+#       在此显式固定策略，不再受各机器 git 配置影响。
+# ============================================================
+
+# 文本文件一律以 LF 入库与检出
+* text=auto eol=lf
+
+# Windows 批处理保留 CRLF（cmd.exe 对 LF 结尾的 .bat 容错性差）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制：禁止任何行尾转换
+*.exe binary
+*.dll binary
+*.lib binary
+*.zip binary
+*.7z binary
+*.pfx binary
+*.p12 binary
+*.db binary
+*.db-wal binary
+*.db-shm binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTP 授时服务器 · 授权激活</title>
+<style>  /* 开始内嵌 CSS 样式块 */
+  /*__DESIGN_TOKENS__*/  /* 设计令牌（单一来源）：构建期由 tools/embed_frontend.py 从 设计规范/设计令牌.css 注入；本文件内不得再出现 :root 色值定义 */
+  *{box-sizing:border-box}  /* CSS 样式规则 */
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;  /* CSS 样式规则 */
+       background:var(--color-surface-base);color:var(--color-text-primary);font-size:14px;line-height:1.5;  /* CSS 自定义变量（主题色） */
+       display:flex;justify-content:center;align-items:center;min-height:100vh}
+  .act-card{background:var(--color-surface-card);border:1px solid var(--color-border);border-radius:14px;  /* CSS 样式规则 */
+            padding:36px 32px;width:440px;box-shadow:var(--shadow-1)}  /* CSS 自定义变量（主题色） */
+  .act-card .icon{font-size:36px;text-align:center;margin-bottom:4px}  /* CSS 样式规则 */
+  .act-card h1{font-size:18px;text-align:center;margin:0 0 4px;font-weight:600}  /* CSS 样式规则 */
+  .act-card .sub{color:var(--color-text-muted);text-align:center;font-size:13px;margin-bottom:24px}  /* CSS 样式规则 */
+  .mc-section{background:var(--color-surface-base);border:1px solid var(--color-border);border-radius:10px;  /* CSS 样式规则 */
+              padding:16px;margin-bottom:18px}
+  .mc-section label{display:block;font-size:12px;color:var(--color-text-muted);margin-bottom:8px;  /* CSS 样式规则 */
+                    text-transform:uppercase;letter-spacing:.5px}
+  .mc-display{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;  /* CSS 样式规则 */
+              font-size:20px;font-weight:700;letter-spacing:2px;color:var(--color-link);  /* CSS 自定义变量（主题色） */
+              text-align:center;padding:8px 0;user-select:all;word-break:break-all}
+  .copy-btn{display:block;margin:8px auto 0;padding:5px 16px;border:1px solid var(--color-border);  /* CSS 样式规则 */
+            border-radius:6px;background:var(--color-surface-card);color:var(--color-text-muted);font-size:12px;cursor:pointer;  /* CSS 自定义变量（主题色） */
+            transition:all .2s}
+  .copy-btn:hover{border-color:var(--color-primary);color:var(--color-link)}  /* CSS 样式规则 */
+  .field{margin-bottom:16px}  /* CSS 样式规则 */
+  .field label{display:block;font-size:13px;color:var(--color-text-muted);margin-bottom:6px}  /* CSS 样式规则 */
+  .field input{width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;  /* CSS 样式规则 */
+               font-size:14px;font-family:ui-monospace,monospace;background:var(--color-surface-card);
+               color:var(--color-text-primary);transition:border .2s;text-align:center;letter-spacing:1px}  /* CSS 自定义变量（主题色） */
+  .field input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(47,109,246,.1)}  /* CSS 样式规则 */
+  .btn{width:100%;padding:11px;border:none;border-radius:8px;background:var(--color-primary);  /* CSS 样式规则 */
+       color:var(--color-on-primary);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+  .btn:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 2px 6px rgba(47,109,246,.20)}  /* 悬停微抬 1px + 淡蓝阴影，比纯 opacity:.9 更有"手感" */
+  .btn:disabled{opacity:.5;cursor:wait}  /* CSS 样式规则 */
+  .msg{font-size:13px;text-align:center;margin-top:10px;min-height:18px}  /* CSS 样式规则 */
+  .msg.ok{color:var(--color-success)}  /* CSS 样式规则 */
+  .msg.err{color:var(--color-danger)}  /* CSS 样式规则 */
+  .hint{font-size:12px;color:var(--color-text-muted);text-align:center;margin-top:14px;  /* CSS 样式规则 */
+        line-height:1.6;padding:10px;background:var(--color-surface-base);border-radius:8px}
+  .foot{text-align:center;margin-top:16px;font-size:12px;color:var(--color-text-muted)}  /* CSS 样式规则 */
+</style>  <!-- CSS 样式块结束 -->
+</head>
+<body>
+<div class="act-card">  <!-- HTML 容器元素 -->
+  <div class="icon">🔑</div>  <!-- HTML 容器元素 -->
+  <h1>NTP 授时服务器</h1>  <!-- HTML 标题 -->
+  <div class="sub">授权激活</div>  <!-- HTML 容器元素 -->
+
+  <div class="mc-section">  <!-- HTML 容器元素 -->
+    <label>本机机器码</label>  <!-- 表单标签 -->
+    <div class="mc-display" id="machineCode">加载中…</div>  <!-- HTML 容器元素 -->
+    <button class="copy-btn" id="copyBtn" onclick="copyCode()">📋 复制机器码</button>  <!-- HTML 按钮 -->
+  </div>
+
+  <div id="graceBanner" style="display:none;margin-bottom:16px;padding:12px;background:var(--color-success-soft);border:1px solid var(--color-success-mark);border-radius:8px;color:var(--color-success);font-size:13px;text-align:center;line-height:1.6">  <!-- HTML 容器元素 -->
+    <div style="font-weight:600;margin-bottom:4px">🎁 免授权试用期</div>  <!-- HTML 行内元素 -->
+    <div id="graceText">剩余 24 小时 0 分钟</div>  <!-- HTML 容器元素 -->
+    <div style="font-size:12px;color:var(--color-success);margin-top:4px">试用期内 NTP/Modbus 服务可正常运行，到期后需激活授权。</div>  <!-- HTML 行内元素 -->
+  </div>
+
+  <div id="graceExpired" style="display:none;margin-bottom:16px;padding:12px;background:var(--color-danger-soft);border:1px solid var(--color-danger-mark);border-radius:8px;color:var(--color-danger);font-size:13px;text-align:center;line-height:1.6">  <!-- HTML 容器元素 -->
+    <div style="font-weight:600;margin-bottom:4px">⏰ 试用期已到期</div>  <!-- HTML 行内元素 -->
+    <div>请激活授权以继续使用 NTP/Modbus 服务。</div>  <!-- HTML 行内元素 -->
+  </div>
+
+  <div class="hint">  <!-- HTML 容器元素 -->
+    请将上方机器码发送给授权发放方，获取对应的授权码后填入下方完成激活。
+  </div>
+
+  <form id="actForm" onsubmit="return doActivate(event)" style="margin-top:18px">  <!-- HTML 表单 -->
+    <div class="field">  <!-- HTML 容器元素 -->
+      <label for="authCode">授权码</label>  <!-- 表单标签 -->
+      <input type="text" id="authCode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"
+             autocomplete="off" required style="text-transform:uppercase">
+    </div>
+    <button type="submit" class="btn" id="actBtn">激 活</button>  <!-- HTML 按钮 -->
+    <div class="msg" id="msgArea"></div>  <!-- HTML 容器元素 -->
+  </form>
+
+  <div class="foot">局域网 NTP 授时服务监控系统</div>  <!-- HTML 容器元素 -->
+</div>
+<script>  /* 开始内嵌 JavaScript 脚本 */
+function formatGrace(seconds){  /* 定义前端函数：把秒数格式化为 小时 分钟 */
+    if(seconds <= 0) return '0 小时 0 分钟';  /* 函数返回 */
+    const h = Math.floor(seconds / 3600);  /* 计算小时 */
+    const m = Math.floor((seconds % 3600) / 60);  /* 计算分钟 */
+    return h + ' 小时 ' + m + ' 分钟';  /* 函数返回 */
+  }
+async function loadMachineCode(){  /* 定义前端函数 */
+  try{  /* 前端异常捕获块 */
+    const r = await fetch('/api/machine-code');  /* 发起 HTTP 请求 */
+    const data = await r.json();
+    document.getElementById('machineCode').textContent = data.machine_code;  /* 获取页面 DOM 元素 */
+    const banner = document.getElementById('graceBanner');  /* 获取页面 DOM 元素 */
+    const expired = document.getElementById('graceExpired');  /* 获取页面 DOM 元素 */
+    if(data.in_grace){  /* 前端条件判断 */
+      banner.style.display = 'block';  /* 显示试用期提示 */
+      expired.style.display = 'none';  /* 隐藏到期提示 */
+      document.getElementById('graceText').textContent = '剩余 ' + formatGrace(data.grace_remaining);  /* 设置文本 */
+    } else if(!data.activated){  /* 上一条件不成立时继续判断本条件 */
+      banner.style.display = 'none';  /* 隐藏试用期提示 */
+      expired.style.display = 'block';  /* 显示到期提示 */
+    } else {  /* 以上条件均不成立时执行 */
+      banner.style.display = 'none';  /* 隐藏试用期提示 */
+      expired.style.display = 'none';  /* 隐藏到期提示 */
+    }
+  }catch(e){
+    document.getElementById('machineCode').textContent = '获取失败';  /* 获取页面 DOM 元素 */
+  }
+}
+async function doActivate(e){  /* 定义前端函数 */
+  e.preventDefault();
+  const code = document.getElementById('authCode').value.trim();  /* 获取页面 DOM 元素 */
+  const btn = document.getElementById('actBtn');  /* 获取页面 DOM 元素 */
+  const msg = document.getElementById('msgArea');  /* 获取页面 DOM 元素 */
+  btn.disabled = true; btn.textContent = '激活中…';
+  msg.className = 'msg'; msg.textContent = '';
+  try{  /* 前端异常捕获块 */
+    const r = await fetch('/api/activate', {  /* 发起 HTTP 请求 */
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body: 'auth_code=' + encodeURIComponent(code)
+    });
+    const data = await r.json();
+    if(data.ok){  /* 前端条件判断 */
+      msg.className = 'msg ok';
+      msg.textContent = data.message || '激活成功！';
+      btn.textContent = '激活成功，跳转中…';
+      setTimeout(()=>{ window.location.href = '/login'; }, 1500);  /* 设置定时器 */
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = data.error || '激活失败';
+      btn.disabled = false; btn.textContent = '激 活';
+    }
+  }catch(ex){
+    msg.className = 'msg err';
+    msg.textContent = '网络错误，请重试';
+    btn.disabled = false; btn.textContent = '激 活';
+  }
+  return false;  /* 函数返回 */
+}
+function copyCode(){  /* 定义前端函数 */
+  const text = document.getElementById('machineCode').textContent;  /* 获取页面 DOM 元素 */
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtn');  /* 获取页面 DOM 元素 */
+    const orig = btn.textContent;
+    btn.textContent = '✓ 已复制';
+    btn.style.color = 'var(--color-success)';
+    setTimeout(()=>{ btn.textContent = orig; btn.style.color = ''; }, 2000);  /* 设置定时器 */
+  }).catch(()=>{
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('copyBtn');  /* 获取页面 DOM 元素 */
+    btn.textContent = '✓ 已复制';
+    setTimeout(()=>{ btn.textContent = '📋 复制机器码'; }, 2000);  /* 设置定时器 */
+  });
+}
+loadMachineCode();
+</script>  <!-- JavaScript 脚本块结束 -->
+</body>
+</html>
